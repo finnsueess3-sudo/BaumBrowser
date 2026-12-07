@@ -1,0 +1,40 @@
+
+name: Build BaumBrowser Portable EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        working-directory: BaumBrowser_1.6_Portable_Build_Package/BaumBrowser_Steam_Outlook
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build EXE
+        run: npm run dist:portable
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: BaumBrowser-Portable-Windows-x64
+          path: BaumBrowser_1.6_Portable_Build_Package/BaumBrowser_Steam_Outlook/release/*.exe
+          if-no-files-found: error
